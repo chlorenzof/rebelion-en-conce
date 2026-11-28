@@ -45,6 +45,7 @@ html,body{margin:0;height:100%;background:#f4f2ec;font-family:var(--font);color:
 .hlsrc{fill:none;stroke:#e08a1e;stroke-width:110;stroke-dasharray:220 130;pointer-events:none}
 .hldst{fill:none;stroke:#d11f66;stroke-width:120;pointer-events:none}
 .arrow{stroke:#d11f66;stroke-width:70;fill:none;stroke-linecap:round;pointer-events:none}
+.secl{font:800 330px var(--font);letter-spacing:40px;text-anchor:middle;opacity:.9;paint-order:stroke;stroke:var(--paper);stroke-width:70px;stroke-linejoin:round;pointer-events:none}
 .tname{font:600 200px var(--font);fill:#2a3340;text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:60px;stroke-linejoin:round;pointer-events:none}
 .ttype{font:500 170px var(--font);fill:#6a7482;text-anchor:middle;pointer-events:none}
 .chip{stroke:#fff;stroke-width:26;pointer-events:none}
@@ -1198,7 +1199,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- mapa ---------- */
 const svg = $('svg');
-const gRiv = el('g', {}, svg), gTer = el('g', {}, svg), gCtl = el('g', {}, svg), gBlk = el('g', {}, svg), gHl = el('g', {}, svg), gTok = el('g', {}, svg);
+const gRiv = el('g', {}, svg), gTer = el('g', {}, svg), gSec = el('g', {}, svg), gCtl = el('g', {}, svg), gBlk = el('g', {}, svg), gHl = el('g', {}, svg), gTok = el('g', {}, svg);
 const polyEls = [], ctlEls = [], tokEls = [];
 const toPts = p => p.pts.map(q => q[0] + ',' + q[1]).join(' ');
 const pathOf = pts => 'M' + pts.map(q => q[0].toFixed(0) + ',' + q[1].toFixed(0)).join(' L');
@@ -1219,6 +1220,11 @@ TER.forEach((t, i) => {
   const poly = el('polygon', { points: toPts(p), class: 'terr ' + SECT_CLASS(t.s), 'data-i': i }, gTer);
   polyEls[i] = poly;
   ctlEls[i] = el('polygon', { points: toPts(p), class: 'ctl' }, gCtl);
+});
+// nombres de los sectores, en los espacios libres junto a cada uno
+[['BARRIO', 'NORTE', -3700, -3550, '#6b5a9a'], ['PUCHACAY', '', 2850, -1500, '#4f7f3f'], ['CONCE', 'CENTRO', 700, 3600, '#a54a3e'], ['SECTOR', 'BIOBÍO', -3880, -2230, '#9a7a16']].forEach(([l1, l2, x, y, c]) => {
+  const tx = el('text', { x, y, class: 'secl', fill: c }, gSec); tx.textContent = l1;
+  if (l2) { const t2 = el('text', { x, y: y + 380, class: 'secl', fill: c }, gSec); t2.textContent = l2; }
 });
 // fichas y nombres (grupo por territorio)
 TER.forEach((t, i) => {
