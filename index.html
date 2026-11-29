@@ -206,6 +206,56 @@ select,input[type=text],input[type=number]{width:100%;font:inherit;font-size:15p
   .opt{font-size:15px}
   #sheet.info{left:auto;right:22px;bottom:24px;width:380px;max-width:380px;margin:0;max-height:70%}
 }
+/* cinemáticas: escenas animadas cortas (disputa, asamblea, liberación, final) */
+#cine{position:absolute;z-index:6;left:10px;right:10px;top:calc(104px + env(safe-area-inset-top));max-width:600px;margin:0 auto;border-radius:20px;overflow:hidden;display:none;flex-direction:column;box-shadow:var(--shadow);background:#fffdf6;border:2px solid #23262d}
+#cine.on{display:flex;animation:fadein .2s ease-out}
+#cine.full{top:50%;transform:translateY(-50%);border:0;background:#23262d}
+#cine svg.stg{width:100%;height:auto;aspect-ratio:16/10;display:block;flex:none}
+#cine .box{border-top:2px solid #23262d;padding:8px 10px;font-size:12.5px;line-height:1.4;color:#23262d;display:flex;gap:8px;align-items:center}
+#cine .box span{flex:1}
+#cine .skip{border:0;background:#eef1f4;box-shadow:0 2px 8px rgba(20,30,45,.18);border-radius:999px;font-size:12px;padding:5px 12px;color:var(--muted);font-family:inherit;flex:none}
+body.land #cine{left:calc(10px + env(safe-area-inset-left));right:auto;width:min(calc(var(--lp) - 20px),calc((100vh - 90px) * 1.6));top:8px;margin:0}
+body.land #cine.full{left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,calc((100vh - 80px) * 1.6))}
+#cine *{transform-box:fill-box}
+#cine .k-in-l{animation:kInL 1s cubic-bezier(.2,.8,.3,1) both}
+#cine .k-in-r{animation:kInR 1s cubic-bezier(.2,.8,.3,1) both}
+#cine .k-in-b{animation:kInB .8s cubic-bezier(.2,.8,.3,1) both}
+#cine .k-bob{animation:kBob .45s ease-in-out infinite alternate}
+#cine .k-shake{transform-origin:50% 100%;animation:kShake .22s ease-in-out infinite alternate}
+#cine .k-puff{transform-origin:50% 50%;animation:kPuff 2.4s ease-out both}
+#cine .k-gas{transform-origin:50% 50%;animation:kGas 2.6s ease-out both}
+#cine .k-jet{stroke-dasharray:260;animation:kJet 1.1s ease-out both}
+#cine .k-drop{transform-origin:50% 0;animation:kDrop .7s cubic-bezier(.3,1.4,.5,1) both}
+#cine .k-unfurl{transform-origin:0 50%;animation:kUnfurl .8s cubic-bezier(.3,1.2,.5,1) both}
+#cine .k-pop{transform-origin:50% 100%;animation:kPop .45s cubic-bezier(.3,1.6,.5,1) both}
+#cine .k-fall{animation:kFall 2.6s linear both}
+#cine .k-paper{animation:kPaper 2.4s ease-in both}
+#cine .k-hand{transform-origin:50% 100%;animation:kHand .6s ease-in-out infinite alternate}
+#cine .k-jump{animation:kJump .38s ease-in-out infinite alternate}
+#cine .k-rain{animation:kRain .5s linear infinite}
+#cine .k-react{transform-origin:50% 100%;animation:kReact .3s ease-in-out 4 alternate}
+#cine .k-fade{animation:fadein .6s ease-out both}
+#cine .k-glow{transform-origin:50% 50%;animation:kGlow 2.4s ease-in-out both}
+@keyframes kInL{from{transform:translateX(-140px);opacity:0}}
+@keyframes kInR{from{transform:translateX(140px);opacity:0}}
+@keyframes kInB{from{transform:translateY(60px);opacity:0}}
+@keyframes kBob{to{transform:translateY(-4px)}}
+@keyframes kShake{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes kPuff{0%{transform:scale(.2);opacity:0}15%{opacity:.85}100%{transform:translateY(-40px) scale(1.8);opacity:0}}
+@keyframes kGas{0%{transform:scale(.2);opacity:0}20%{opacity:.8}100%{transform:translate(60px,-14px) scale(2.2);opacity:0}}
+@keyframes kJet{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}
+@keyframes kDrop{from{transform:scaleY(0)}}
+@keyframes kUnfurl{from{transform:scaleX(0)}}
+@keyframes kPop{from{transform:scale(0)}}
+@keyframes kFall{from{transform:translateY(-60px) rotate(0)}to{transform:translateY(300px) rotate(540deg)}}
+@keyframes kPaper{0%{transform:translate(0,-80px) rotate(-20deg);opacity:0}15%{opacity:1}100%{transform:translate(-30px,170px) rotate(160deg);opacity:1}}
+@keyframes kHand{from{transform:rotate(-8deg) translateY(2px)}to{transform:rotate(8deg) translateY(-5px)}}
+@keyframes kJump{to{transform:translateY(-10px)}}
+@keyframes kRain{from{transform:translateY(-20px)}to{transform:translateY(20px)}}
+@keyframes kReact{from{transform:translateX(-3px) rotate(-2deg)}to{transform:translateX(3px) rotate(2deg)}}
+@keyframes kGlow{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:.85;transform:scale(1.1)}}
+@keyframes fadein{from{opacity:0}}
+@media (prefers-reduced-motion: reduce){#cine *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 /* teléfono en horizontal: columna izquierda para hojas, avisos y acciones; el mapa a la derecha */
 body.land{--lp:min(400px,46vw)}
 body.land #sheet,body.land #sheet.info{left:0;right:auto;top:0;bottom:0;width:var(--lp);max-width:none;max-height:none;margin:0;border-radius:0 22px 22px 0;padding-left:env(safe-area-inset-left)}
@@ -240,6 +290,7 @@ body.land .qr{width:min(240px,52vh);height:auto;margin:4px auto}
   <div id=&quot;dice&quot; class=&quot;fl&quot;></div>
   <div id=&quot;fight&quot;></div>
   <div id=&quot;cardv&quot;></div>
+  <div id=&quot;cine&quot;></div>
   <div id=&quot;coach&quot; class=&quot;fl&quot;></div>
   <div id=&quot;tuto&quot; class=&quot;fl&quot;></div>
   <div id=&quot;bar&quot; class=&quot;fl&quot;></div>
@@ -781,7 +832,7 @@ function makeGame(seed, modeKey, coyKey, modsIn) {
     if (b) {
       const { src, dst, x, la, ld, a, d, mod } = b;
       yield {
-        lvl: 3, fac, kind: 'ataque', title: `${tag}: ${FN[fac]} disputan ${TER[dst].name}`,
+        lvl: 3, fac, x, kind: 'ataque', title: `${tag}: ${FN[fac]} disputan ${TER[dst].name}`,
         text: [`${FN[fac]} atacan a ${FSING[x]} en ${TER[dst].name} (${TIPO[TER[dst].t]}) desde ${TER[src].name}, con ${a} dado${a > 1 ? 's' : ''} contra ${d}.`,
         `Por tirada esperan quitar ${ld.toFixed(2)} fichas y perder ${la.toFixed(2)}.` + (fac === R &amp;&amp; x !== R &amp;&amp; Math.floor(S.coin[R] / 3) > 0 ? ` La Comunidad (${S.coin[R]}) baja la dificultad del territorio en ${Math.min(difOf(dst), Math.floor(S.coin[R] / 3))}.` : '') + (mod ? ` La defensa suma +${mod} a su dado más alto (dificultad del territorio y ventajas de facción).` : '') + (allies(x).length > 1 &amp;&amp; x !== R ? ' Defiende un pacto: las fichas aliadas sirven para defender.' : ''),
         `Antes: ${holdText(dst)}.`],
@@ -1036,7 +1087,7 @@ function makeGame(seed, modeKey, coyKey, modsIn) {
       S.f[o.src][fac] -= o.n; S.f[o.dst][fac] += o.n;
       yield { lvl: 3, fac, kind: 'mover', title: `${tag}: ${FN[fac]} mueven fichas a ${TER[o.dst].name}`, text: [`Llevan ${o.n} ficha${o.n > 1 ? 's' : ''} de ${TER[o.src].name} a ${TER[o.dst].name}.`, `Ahora: ${holdText(o.dst)}.`], rule: 'Mover: llevar hasta 3 fichas a un territorio vecino, sin pasar el cupo.', hl: { src: o.src, dst: o.dst } };
     } else if (o.group === 'Disputar') {
-      yield { lvl: 3, fac, kind: 'ataque', title: `${tag}: ${FN[fac]} disputan ${TER[o.dst].name}`, text: [`Atacan a ${FSING[o.x]} en ${TER[o.dst].name} desde ${TER[o.src].name}, con ${o.a} dado${o.a > 1 ? 's' : ''} contra ${o.d}.`, `Antes: ${holdText(o.dst)}.`], rule: 'Disputar: ataca un territorio vecino, hasta 3 dados contra hasta 2. Empate: gana el atacante solo si son los Rebeldes.', hl: { src: o.src, dst: o.dst } };
+      yield { lvl: 3, fac, x: o.x, kind: 'ataque', title: `${tag}: ${FN[fac]} disputan ${TER[o.dst].name}`, text: [`Atacan a ${FSING[o.x]} en ${TER[o.dst].name} desde ${TER[o.src].name}, con ${o.a} dado${o.a > 1 ? 's' : ''} contra ${o.d}.`, `Antes: ${holdText(o.dst)}.`], rule: 'Disputar: ataca un territorio vecino, hasta 3 dados contra hasta 2. Empate: gana el atacante solo si son los Rebeldes.', hl: { src: o.src, dst: o.dst } };
       const pi = S.pacts.findIndex(p => p.includes(fac) &amp;&amp; p.includes(o.x));
       if (pi >= 0) { const p = S.pacts.splice(pi, 1)[0]; S.pactTtl = 0; (S.veto = S.veto || []).push(pkey(p[0], p[1])); yield { lvl: 3, fac, kind: 'especial', title: `${tag}: traición`, text: [`${FN[fac]} rompen el pacto con ${FN[o.x]}. Ya no podrán volver a pactar en esta partida.`], rule: 'Atacar a un aliado rompe el pacto para siempre.', hl: {} }; }
       yield* battle(fac, { src: o.src, dst: o.dst, x: o.x, la: o.la, ld: o.ld, a: o.a, d: o.d, mod: o.mod });
@@ -1298,7 +1349,7 @@ const ptrs = new Map(); let lastPinch = 0, moved = 0, downT = 0, downXY = null;
 const app = $('app');
 function svgScale() { const { W } = appSize(); return vb.w / W; }
 app.addEventListener('pointerdown', e => {
-  if (e.target.closest('.fl,#fight,#cardv,#sheet,.ibtn,#scrim,button')) return;   // los paneles y botones no son mapa
+  if (e.target.closest('.fl,#fight,#cardv,#cine,#sheet,.ibtn,#scrim,button')) return;   // los paneles y botones no son mapa
   app.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 1) { moved = 0; downT = Date.now(); downXY = { x: e.clientX, y: e.clientY }; }
@@ -1329,7 +1380,7 @@ app.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.cli
 function endPtr(e) {
   const had = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); lastPinch = 0;
   const over = document.elementFromPoint(e.clientX, e.clientY);
-  if (had &amp;&amp; ptrs.size === 0 &amp;&amp; moved < 16 &amp;&amp; e.type === 'pointerup' &amp;&amp; !(over &amp;&amp; over.closest('.fl,#fight,#cardv,#sheet,#scrim,button'))) tapAt(e.clientX, e.clientY);
+  if (had &amp;&amp; ptrs.size === 0 &amp;&amp; moved < 16 &amp;&amp; e.type === 'pointerup' &amp;&amp; !(over &amp;&amp; over.closest('.fl,#fight,#cardv,#cine,#sheet,#scrim,button'))) tapAt(e.clientX, e.clientY);
 }
 app.addEventListener('pointerup', endPtr); app.addEventListener('pointercancel', endPtr);
 function inPoly(x, y, pts) {
@@ -1441,10 +1492,14 @@ async function play() {
     if (ev.kind === 'decision') { pending = ev; sel = null; if (owns(ev.fac)) autoSel(); paint(st, ev.hl); renderBar(); setTimeout(drainInbox, 0); break; }
     pending = null; renderBar();
     paint(st, ev.hl);
+    if (ev.kind === 'fin' &amp;&amp; !cfg.tuto) { over = ev; await cineFinal(ev); if (my !== token) return; }
     if (ev.kind === 'fin' &amp;&amp; cfg.tuto) { over = ev; tutoEnd(ev); try { try { localStorage.removeItem(SAVE); } catch (e) { } } catch (e) { } break; }
     if (ev.kind === 'fin') { over = ev; showEnd(ev); try { localStorage.removeItem(cfg.link === 'bt' ? SAVE_NET : SAVE); } catch (e) { } break; }
     if (cfg.tuto) { tutoRound = st.round || 1; await tutoEvent(ev); if (my !== token) return; }
     await showEvent(ev, my, st);
+    if (my !== token) return;
+    await cineLiberations(st);
+    if (my !== token) return;
   }
   running = false;
 }
@@ -1472,6 +1527,7 @@ function nextBtn(ev, id) { return stepMode(ev) ? `<button class=&quot;skip go&qu
 function wireNext(id) { const b = $(id); if (b) b.onclick = () => { if (goOn) goOn(); }; }
 async function showEvent(ev, my, st) {
   if (ev.kind === 'setup') return;
+  if (await cineEvent(ev, st)) return;   // la cinemática ya muestra el texto del evento
   const mine = ev.dice &amp;&amp; owns(ev.dice.fac);
   if (ev.dice) {
     let d = evDelay(ev, 'el ataque gana pares y pierde', 2400);
@@ -1560,6 +1616,191 @@ function showCard(ev, c) {
 }
 
 
+/* ---------- cinemáticas: escenas animadas cortas hechas con las 4 imágenes de facción ---------- */
+/* Disputa (una por facción que ataca), Asamblea, territorio liberado y final.
+   Todo es SVG + animaciones CSS: no hay video ni archivos extra. Se saltan en «Sin pausas»
+   y se pueden apagar en el menú (Cinemáticas). */
+const CINE_PREF = 'conce_cine';
+function cineOn() {
+  try { const v = localStorage.getItem(CINE_PREF); if (v != null) return v === '1'; } catch (e) { }
+  try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; }
+}
+function setCine(on) { try { localStorage.setItem(CINE_PREF, on ? '1' : '0'); } catch (e) { } }
+const esc = s => String(s).replace(/&amp;/g, '&amp;amp;').replace(/</g, '&amp;lt;').replace(/>/g, '&amp;gt;');
+const CW = 400, CH = 250;   // escenario
+// figura de facción dentro del escenario (borrador SVG o PNG de la ilustradora)
+function artSvg(f, x, y, w, h, flip, cls, st) {
+  const inner = artPng[f] ? `<image href=&quot;${artPng[f]}&quot; x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${w}&quot; height=&quot;${h}&quot; preserveAspectRatio=&quot;xMidYMax meet&quot;/>`
+    : ART_SVG[f].replace('<svg ', `<svg x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${w}&quot; height=&quot;${h}&quot; preserveAspectRatio=&quot;xMidYMax meet&quot; `);
+  const fl = flip ? ` style=&quot;transform-box:view-box&quot; transform=&quot;translate(${2 * x + w},0) scale(-1,1)&quot;` : '';
+  return `<g class=&quot;${cls || ''}&quot; style=&quot;${st || ''}&quot;><g${fl}>${inner}</g></g>`;
+}
+const dl = s => `animation-delay:${s}s`;
+function sky(top, bot) {
+  return `<defs><linearGradient id=&quot;kSky&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;1&quot;><stop offset=&quot;0&quot; stop-color=&quot;${top}&quot;/><stop offset=&quot;1&quot; stop-color=&quot;${bot}&quot;/></linearGradient></defs><rect width=&quot;${CW}&quot; height=&quot;${CH}&quot; fill=&quot;url(#kSky)&quot;/>`;
+}
+function city(col, win) {
+  const b = [[0, 70, 46], [44, 92, 38], [80, 58, 52], [130, 84, 34], [162, 66, 44], [204, 96, 40], [242, 60, 56], [296, 88, 36], [330, 70, 70]];
+  return `<g fill=&quot;${col}&quot;>${b.map(([x, y, w]) => `<rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${w}&quot; height=&quot;${150 - y + 20}&quot;/>` +
+    [0, 1, 2].map(r => [0, 1].map(c => `<rect x=&quot;${x + 7 + c * (w / 2)}&quot; y=&quot;${y + 10 + r * 18}&quot; width=&quot;7&quot; height=&quot;9&quot; fill=&quot;${win}&quot;/>`).join('')).join('')).join('')}</g>`;
+}
+const ground = (c, y) => `<rect x=&quot;0&quot; y=&quot;${y}&quot; width=&quot;${CW}&quot; height=&quot;${CH - y}&quot; fill=&quot;${c}&quot;/>`;
+function crowd(x0, y, n, step, cols, cls, d0) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * step + (i % 2 ? 3 : 0), yy = y + (i % 3) * 3, c = cols[i % cols.length];
+    s += `<g class=&quot;${cls || 'k-bob'}&quot; style=&quot;${dl((d0 || 0) + (i % 4) * .08)}&quot;><circle cx=&quot;${x}&quot; cy=&quot;${yy}&quot; r=&quot;7&quot; fill=&quot;#3a2e2a&quot;/><rect x=&quot;${x - 10}&quot; y=&quot;${yy + 6}&quot; width=&quot;20&quot; height=&quot;26&quot; rx=&quot;8&quot; fill=&quot;${c}&quot;/></g>`;
+  }
+  return s;
+}
+function banner(x, y, w, h, text, fill, ink, cls, d) {
+  return `<g class=&quot;${cls || 'k-unfurl'}&quot; style=&quot;${dl(d || 0)}&quot;><rect x=&quot;${x - 3}&quot; y=&quot;${y - 6}&quot; width=&quot;3&quot; height=&quot;${h + 40}&quot; fill=&quot;#5a4030&quot;/><rect x=&quot;${x + w}&quot; y=&quot;${y - 6}&quot; width=&quot;3&quot; height=&quot;${h + 40}&quot; fill=&quot;#5a4030&quot;/>` +
+    `<rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${w}&quot; height=&quot;${h}&quot; fill=&quot;${fill}&quot; stroke=&quot;#23262d&quot; stroke-width=&quot;1.5&quot;/><text x=&quot;${x + w / 2}&quot; y=&quot;${y + h / 2 + 5}&quot; text-anchor=&quot;middle&quot; font-size=&quot;${Math.min(15, w / (text.length * .62))}&quot; font-weight=&quot;800&quot; fill=&quot;${ink}&quot; font-family=&quot;system-ui,sans-serif&quot;>${esc(text)}</text></g>`;
+}
+function pot(x, y, d) {
+  return `<g class=&quot;k-shake&quot; style=&quot;${dl(d)}&quot;><path d=&quot;M${x - 9} ${y} h18 v7 a9 4 0 0 1 -18 0z&quot; fill=&quot;#9aa1ab&quot; stroke=&quot;#4a4e57&quot;/><rect x=&quot;${x + 9}&quot; y=&quot;${y + 1}&quot; width=&quot;9&quot; height=&quot;2.5&quot; fill=&quot;#4a4e57&quot;/><path d=&quot;M${x - 4} ${y - 2} l-10 -12&quot; stroke=&quot;#7a5a40&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot;/></g>`;
+}
+const puff = (x, y, r, c, d) => `<circle class=&quot;k-puff&quot; style=&quot;${dl(d)}&quot; cx=&quot;${x}&quot; cy=&quot;${y}&quot; r=&quot;${r}&quot; fill=&quot;${c}&quot;/>`;
+const gas = (x, y, r, d) => `<circle class=&quot;k-gas&quot; style=&quot;${dl(d)}&quot; cx=&quot;${x}&quot; cy=&quot;${y}&quot; r=&quot;${r}&quot; fill=&quot;#e8e8e4&quot;/>`;
+function shields(x0, y, n, d0) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * 24;
+    s += `<g class=&quot;k-in-l&quot; style=&quot;${dl(d0 + i * .06)}&quot;><circle cx=&quot;${x + 10}&quot; cy=&quot;${y - 4}&quot; r=&quot;8&quot; fill=&quot;#1a1b1f&quot;/><rect x=&quot;${x + 4}&quot; y=&quot;${y - 8}&quot; width=&quot;12&quot; height=&quot;3&quot; fill=&quot;#6a6f78&quot;/><rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;22&quot; height=&quot;44&quot; rx=&quot;4&quot; fill=&quot;#2b2d33&quot; stroke=&quot;#8a8f99&quot; stroke-width=&quot;1.5&quot;/><rect x=&quot;${x + 3}&quot; y=&quot;${y + 8}&quot; width=&quot;16&quot; height=&quot;4&quot; fill=&quot;#8a8f99&quot; opacity=&quot;.6&quot;/></g>`;
+  }
+  return s;
+}
+function truck(x, y, body, cab, label, txt) {
+  return `<g><rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;96&quot; height=&quot;40&quot; rx=&quot;4&quot; fill=&quot;${body}&quot;/><rect x=&quot;${x + 96}&quot; y=&quot;${y + 10}&quot; width=&quot;30&quot; height=&quot;30&quot; rx=&quot;4&quot; fill=&quot;${cab}&quot;/><rect x=&quot;${x + 104}&quot; y=&quot;${y + 15}&quot; width=&quot;16&quot; height=&quot;10&quot; fill=&quot;#cfe0f5&quot;/>` +
+    `<circle cx=&quot;${x + 22}&quot; cy=&quot;${y + 42}&quot; r=&quot;9&quot; fill=&quot;#23262d&quot;/><circle cx=&quot;${x + 100}&quot; cy=&quot;${y + 42}&quot; r=&quot;9&quot; fill=&quot;#23262d&quot;/>` +
+    (label ? `<text x=&quot;${x + 48}&quot; y=&quot;${y + 25}&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; font-weight=&quot;800&quot; fill=&quot;${txt}&quot; font-family=&quot;system-ui,sans-serif&quot;>${label}</text>` : '') + `</g>`;
+}
+function sign(x, y, text, d) {
+  const w = Math.max(40, text.length * 7 + 12);
+  return `<g class=&quot;k-pop&quot; style=&quot;${dl(d)}&quot;><rect x=&quot;${x - 1.5}&quot; y=&quot;${y}&quot; width=&quot;3&quot; height=&quot;46&quot; fill=&quot;#5a4030&quot;/><rect x=&quot;${x - w / 2}&quot; y=&quot;${y - 22}&quot; width=&quot;${w}&quot; height=&quot;24&quot; rx=&quot;3&quot; fill=&quot;#fff&quot; stroke=&quot;#c4302b&quot; stroke-width=&quot;2&quot;/><text x=&quot;${x}&quot; y=&quot;${y - 6}&quot; text-anchor=&quot;middle&quot; font-size=&quot;10.5&quot; font-weight=&quot;800&quot; fill=&quot;#c4302b&quot; font-family=&quot;system-ui,sans-serif&quot;>${text}</text></g>`;
+}
+function paper(x, y, d, r) {
+  return `<g class=&quot;k-paper&quot; style=&quot;${dl(d)}&quot;><g transform=&quot;rotate(${r} ${x} ${y})&quot;><rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;18&quot; height=&quot;23&quot; fill=&quot;#fff&quot; stroke=&quot;#b9a46a&quot;/><path d=&quot;M${x + 3} ${y + 6} h12 M${x + 3} ${y + 11} h12 M${x + 3} ${y + 16} h8&quot; stroke=&quot;#b9a46a&quot;/></g></g>`;
+}
+function confetti(n, cols) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i * 53) % CW, c = cols[i % cols.length], d = (i % 7) * .18;
+    s += `<rect class=&quot;k-fall&quot; style=&quot;${dl(d)}&quot; x=&quot;${x}&quot; y=&quot;${-10 - (i % 5) * 12}&quot; width=&quot;7&quot; height=&quot;11&quot; fill=&quot;${c}&quot;/>`;
+  }
+  return s;
+}
+function bubble(x, y, text, d) {
+  const w = Math.max(44, text.length * 6.6 + 14);
+  return `<g class=&quot;k-pop&quot; style=&quot;${dl(d)}&quot;><rect x=&quot;${x - w / 2}&quot; y=&quot;${y - 20}&quot; width=&quot;${w}&quot; height=&quot;22&quot; rx=&quot;11&quot; fill=&quot;#fff&quot; stroke=&quot;#23262d&quot; stroke-width=&quot;1.5&quot;/><path d=&quot;M${x - 4} ${y + 2} l4 8 l4 -8z&quot; fill=&quot;#fff&quot; stroke=&quot;#23262d&quot; stroke-width=&quot;1.5&quot;/><rect x=&quot;${x - 6}&quot; y=&quot;${y - 1}&quot; width=&quot;12&quot; height=&quot;4&quot; fill=&quot;#fff&quot;/><text x=&quot;${x}&quot; y=&quot;${y - 5}&quot; text-anchor=&quot;middle&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#23262d&quot; font-family=&quot;system-ui,sans-serif&quot;>${esc(text)}</text></g>`;
+}
+function titleTxt(t, col, d) {
+  return `<g class=&quot;k-pop&quot; style=&quot;${dl(d || 0)}&quot;><text x=&quot;${CW / 2}&quot; y=&quot;34&quot; text-anchor=&quot;middle&quot; font-size=&quot;${Math.min(22, 370 / (t.length * .68))}&quot; font-weight=&quot;900&quot; fill=&quot;${col}&quot; stroke=&quot;#23262d&quot; stroke-width=&quot;4&quot; paint-order=&quot;stroke&quot; letter-spacing=&quot;1&quot; font-family=&quot;system-ui,sans-serif&quot;>${esc(t)}</text></g>`;
+}
+
+/* ataque de cada facción: lo que trae a la disputa */
+const CINE_ATT = {
+  0: (tn) => // Rebeldes: la multitud organizada, lienzos, cacerolas y humo de colores
+    puff(150, 120, 26, '#d6402f', .5) + puff(110, 110, 22, '#8a4f7d', .8) + puff(185, 126, 20, '#2f8a5b', 1.1) + puff(70, 118, 24, '#d6402f', 1.3) +
+    `<g class=&quot;k-in-l&quot;>${crowd(14, 128, 9, 21, ['#8a4f7d', '#2f8a5b', '#2b4b80', '#8a3a3a', '#3f8fb8'])}</g>` +
+    banner(28, 92, 120, 26, '¡CONCE SE ORGANIZA!', '#fff', '#c4302b', 'k-unfurl', .55) +
+    pot(170, 110, .2) + pot(18, 112, .35) + pot(120, 128, .1) +
+    artSvg(0, 30, 120, 170, 112, false, 'k-in-l', dl(.15)),
+  1: () => // Autoritarios: fila de escudos, carro lanzaagua y gas
+    truck(-6, 104, '#4a4e57', '#2b2d33', 'ORDEN', '#f2c230') +
+    `<path class=&quot;k-jet&quot; style=&quot;${dl(.6)}&quot; d=&quot;M120 118 Q205 60 262 192&quot; fill=&quot;none&quot; stroke=&quot;#7fb3d5&quot; stroke-width=&quot;6&quot; stroke-linecap=&quot;round&quot; opacity=&quot;.85&quot;/>` +
+    shields(108, 150, 5, .2) + gas(250, 170, 16, .9) + gas(290, 160, 20, 1.1) + gas(330, 176, 18, 1.3) + gas(270, 190, 14, 1.5) +
+    artSvg(1, 20, 146, 90, 96, false, 'k-in-l', dl(.1)),
+  2: () => // Neoliberales: camión de desalojo y carteles de venta
+    `<g class=&quot;k-in-l&quot;>${truck(10, 140, '#1d4f91', '#163e74', 'DESALOJO', '#fff')}</g>` +
+    sign(226, 156, 'SE VENDE', .7) + sign(300, 128, 'SE ARRIENDA', .95) + sign(372, 160, '$$$', 1.2) +
+    artSvg(2, 128, 130, 100, 110, false, 'k-in-l', dl(.25)),
+  3: () => // Progresistas: mesa con micrófonos y una lluvia de papeles
+    `<g class=&quot;k-in-b&quot;><rect x=&quot;40&quot; y=&quot;168&quot; width=&quot;170&quot; height=&quot;12&quot; rx=&quot;3&quot; fill=&quot;#8a6a10&quot;/><rect x=&quot;50&quot; y=&quot;180&quot; width=&quot;8&quot; height=&quot;40&quot; fill=&quot;#6a5010&quot;/><rect x=&quot;192&quot; y=&quot;180&quot; width=&quot;8&quot; height=&quot;40&quot; fill=&quot;#6a5010&quot;/>` +
+    [70, 110, 150, 190].map(x => `<path d=&quot;M${x} 168 v-16&quot; stroke=&quot;#23262d&quot; stroke-width=&quot;2&quot;/><circle cx=&quot;${x}&quot; cy=&quot;150&quot; r=&quot;4&quot; fill=&quot;#23262d&quot;/>`).join('') +
+    `<rect x=&quot;70&quot; y=&quot;128&quot; width=&quot;110&quot; height=&quot;18&quot; rx=&quot;3&quot; fill=&quot;#e8b923&quot; stroke=&quot;#8a6a10&quot;/><text x=&quot;125&quot; y=&quot;141&quot; text-anchor=&quot;middle&quot; font-size=&quot;10.5&quot; font-weight=&quot;800&quot; fill=&quot;#23262d&quot; font-family=&quot;system-ui,sans-serif&quot;>MESA DE DIÁLOGO</text></g>` +
+    [0, 1, 2, 3, 4, 5, 6, 7].map(i => paper(240 + (i * 23) % 140, 60 + (i % 3) * 10, .5 + i * .14, (i * 37) % 60 - 30)).join('') +
+    artSvg(3, 12, 120, 90, 100, false, 'k-in-l', dl(.15)),
+};
+const CINE_VERB = ['marchan sobre', 'despliegan el control en', 'llegan con desalojos a', 'instalan una mesa en'];
+const CINE_SKY = [['#f6c9a0', '#e6b48a'], ['#8f97a3', '#c4c0b6'], ['#cfe0f5', '#e9e2d0'], ['#f8e7a6', '#efe3c4']];
+function sceneAttack(a, x, tn) {
+  const [t, b] = CINE_SKY[a] || CINE_SKY[0];
+  return sky(t, b) + city('#00000018', '#ffffff30') + ground('#c4b597', 168) + ground('#d9cdb2', 196) +
+    (x >= 0 ? artSvg(x, 262, 104, 120, 120, true, 'k-react', dl(.9)) : '') +
+    `<text x=&quot;322&quot; y=&quot;98&quot; text-anchor=&quot;middle&quot; font-size=&quot;12&quot; font-weight=&quot;800&quot; fill=&quot;#23262d&quot; font-family=&quot;system-ui,sans-serif&quot;>${esc(tn)}</text>` +
+    (CINE_ATT[a] ? CINE_ATT[a](tn) : '');
+}
+function sceneAsamblea(tn) {
+  const people = [[60, 150], [100, 140], [140, 146], [260, 146], [300, 140], [340, 150], [90, 178], [150, 182], [250, 182], [310, 178]];
+  const cols = ['#8a4f7d', '#2f8a5b', '#2b4b80', '#8a3a3a', '#3f8fb8', '#e2b33c'];
+  return sky('#fbe3c4', '#f3ead7') + city('#00000012', '#ffffff40') + ground('#e2d6bb', 160) +
+    banner(110, 54, 180, 30, `ASAMBLEA · ${tn.toUpperCase()}`, '#fff', '#c4302b', 'k-unfurl', .3) +
+    people.map(([x, y], i) => `<g class=&quot;k-bob&quot; style=&quot;${dl(i * .07)}&quot;><circle cx=&quot;${x}&quot; cy=&quot;${y}&quot; r=&quot;9&quot; fill=&quot;#3a2e2a&quot;/><rect x=&quot;${x - 12}&quot; y=&quot;${y + 8}&quot; width=&quot;24&quot; height=&quot;30&quot; rx=&quot;9&quot; fill=&quot;${cols[i % cols.length]}&quot;/>` +
+      (i % 2 ? `<g class=&quot;k-hand&quot; style=&quot;${dl(.2 + i * .09)}&quot;><rect x=&quot;${x + 9}&quot; y=&quot;${y - 20}&quot; width=&quot;5&quot; height=&quot;26&quot; rx=&quot;2.5&quot; fill=&quot;#c9a27e&quot;/></g>` : '') + `</g>`).join('') +
+    `<rect x=&quot;176&quot; y=&quot;196&quot; width=&quot;48&quot; height=&quot;16&quot; fill=&quot;#8a6a10&quot;/>` + artSvg(0, 140, 112, 120, 90, false, 'k-in-b', dl(.1)) +
+    bubble(80, 112, '¿Y si hacemos olla común?', .7) + bubble(318, 108, '¡Votemos!', 1.1) + bubble(200, 96, 'Pido la palabra', 1.5);
+}
+function sceneLibera(tn) {
+  const rays = [...Array(12).keys()].map(i => `<path d=&quot;M200 140 L${200 + 260 * Math.cos(i * Math.PI / 6)} ${140 + 260 * Math.sin(i * Math.PI / 6)} L${200 + 260 * Math.cos(i * Math.PI / 6 + .18)} ${140 + 260 * Math.sin(i * Math.PI / 6 + .18)}z&quot; fill=&quot;#fff&quot; opacity=&quot;.22&quot;/>`).join('');
+  return sky('#ffd36b', '#f6a63c') + `<g class=&quot;k-glow&quot;>${rays}</g>` + ground('#e9c98a', 196) +
+    `<g class=&quot;k-jump&quot;>${artSvg(0, 110, 96, 180, 120, false, 'k-in-b')}</g>` +
+    banner(80, 52, 240, 34, `${tn.toUpperCase()} LIBERADO`, '#d6262b', '#fff', 'k-drop', .4) +
+    confetti(26, ['#d6262b', '#fff', '#23262d', '#2f8a5b', '#e2b33c']);
+}
+function sceneFinal(win, wf) {
+  if (win) return sky('#ffd36b', '#f6a63c') + ground('#e9c98a', 196) + crowd(10, 168, 18, 22, ['#8a4f7d', '#2f8a5b', '#2b4b80', '#8a3a3a', '#3f8fb8'], 'k-jump') +
+    `<g class=&quot;k-jump&quot;>${artSvg(0, 100, 84, 200, 128, false, 'k-in-b')}</g>` + titleTxt('¡CONCE DESPERTÓ!', '#fff', .3) + confetti(34, ['#d6262b', '#fff', '#23262d', '#2f8a5b', '#e2b33c']);
+  const rain = [...Array(30).keys()].map(i => `<path class=&quot;k-rain&quot; style=&quot;${dl((i % 5) * .1)}&quot; d=&quot;M${(i * 41) % CW} ${(i * 29) % 200} l-4 14&quot; stroke=&quot;#cfd6de&quot; stroke-width=&quot;1.5&quot; opacity=&quot;.6&quot;/>`).join('');
+  const figs = wf > 0 ? artSvg(wf, 120, 80, 160, 140, false, 'k-in-b') : artSvg(1, 40, 96, 110, 120, false, 'k-in-b') + artSvg(2, 145, 90, 110, 126, false, 'k-in-b', dl(.15)) + artSvg(3, 250, 96, 110, 120, false, 'k-in-b', dl(.3));
+  return sky('#5d6470', '#9aa1ab') + city('#00000030', '#f2e6a055') + ground('#6a6f78', 200) + shields(30, 196, 14, .1) + figs + rain + titleTxt('EL ORDEN SE IMPONE… POR AHORA', '#e6e8eb', .5);
+}
+/* reproduce una cinemática; devuelve cuando termina (o al tocar Saltar) */
+let cineDone = null;
+function cineMs() { const sp = spd(); return sp === 1300 ? 3000 : sp === 400 ? 1700 : 2400; }
+function cinePlay(svg, caption, ev, full) {
+  return new Promise(res => {
+    const e = $('cine');
+    e.classList.toggle('full', !!full);
+    e.innerHTML = `<svg class=&quot;stg&quot; viewBox=&quot;0 0 ${CW} ${CH}&quot; preserveAspectRatio=&quot;xMidYMid meet&quot; aria-hidden=&quot;true&quot;>${svg}</svg>` +
+      (caption ? `<div class=&quot;box&quot;><span>${caption}</span><div class=&quot;bts&quot;>${ev &amp;&amp; stepMode(ev) ? '<button class=&quot;skip go&quot; id=&quot;kNext&quot;>Seguir ›</button>' : ''}<button class=&quot;skip&quot; id=&quot;kSkip&quot;>Saltar</button></div></div>` : '');
+    e.classList.add('on');
+    let fin = false;
+    const done = () => { if (fin) return; fin = true; cineDone = null; e.classList.remove('on'); e.innerHTML = ''; res(); };
+    cineDone = done;
+    e.onclick = caption ? null : done;
+    if ($('kSkip')) $('kSkip').onclick = () => { skipping = true; done(); };
+    if ($('kNext')) { $('kNext').onclick = done; return; }   // paso a paso: espera el toque
+    const extra = ev ? Math.max(0, evDelay(ev) - cineMs() * .6) : 600;
+    setTimeout(done, cineMs() + extra);
+  });
+}
+const cineAllowed = () => cineOn() &amp;&amp; spd() !== 0 &amp;&amp; !skipping;
+async function cineEvent(ev, st) {
+  if (!cineAllowed()) return false;
+  if (ev.kind === 'ataque' &amp;&amp; ev.hl &amp;&amp; ev.hl.dst != null &amp;&amp; ev.fac >= 0) {
+    await cinePlay(sceneAttack(ev.fac, ev.x != null ? ev.x : -1, TER[ev.hl.dst].name), `<b>${FN[ev.fac]} ${CINE_VERB[ev.fac]} ${esc(TER[ev.hl.dst].name)}.</b> ${ev.text[0] || ''}`, ev);
+    return true;
+  }
+  if (ev.kind === 'asamblea' &amp;&amp; ev.hl &amp;&amp; ev.hl.dst != null) {
+    await cinePlay(sceneAsamblea(TER[ev.hl.dst].name), `<b>${esc(ev.title.replace(/^[^:]*: /, ''))}.</b> ${ev.text[0] || ''}`, ev);
+    return true;
+  }
+  return false;
+}
+let libSeenUI = new Set();
+function cineResetLib(st) { libSeenUI = new Set(TER.map((_, t) => t).filter(t => st &amp;&amp; libOf(st, t))); }
+async function cineLiberations(st) {
+  const nuevos = TER.map((_, t) => t).filter(t => libOf(st, t) &amp;&amp; !libSeenUI.has(t));
+  nuevos.forEach(t => libSeenUI.add(t));
+  if (!cineAllowed()) return;
+  for (const t of nuevos) await cinePlay(sceneLibera(TER[t].name), `<b>${esc(TER[t].name)} queda liberado.</b> Controlas el territorio, tiene su Asamblea y sus Espacios populares.`, { lvl: 3, title: 'liberado', text: [''] });
+}
+async function cineFinal(ev) {
+  if (!cineOn()) return;
+  const win = ev.winner === 'rebeldes', wf = win ? -1 : FN.findIndex((n, i) => i > 0 &amp;&amp; ev.title.indexOf(': ' + n) >= 0);
+  await cinePlay(sceneFinal(win, wf), '', null, true);
+}
 /* ---------- partida tutorial: 2 rondas de Épica, explicadas paso a paso ---------- */
 const TUTO_OFF = 'conce_tuto_off';
 let tutoNext = false, tutoSeen = {}, tutoRound = 1;
@@ -1828,9 +2069,12 @@ function menuSheet(home) {
     <button class=&quot;btn alt&quot; id=&quot;mJoin&quot;>Unirme a una partida (escanear QR)</button>
     <button class=&quot;opt&quot; id=&quot;mFb&quot;><b>Enviar un comentario</b>Cuéntanos qué te pareció, con puñitos rebeldes.</button>
     <label class=&quot;f&quot;>Velocidad del Autómata</label>
-    <select id=&quot;nSp&quot;><option value=&quot;-1&quot;>Paso a paso (toca Seguir)</option><option value=&quot;1300&quot;>Lenta</option><option value=&quot;800&quot;>Normal</option><option value=&quot;400&quot;>Rápida</option><option value=&quot;0&quot;>Sin pausas</option></select>`, undefined, !!home);
+    <select id=&quot;nSp&quot;><option value=&quot;-1&quot;>Paso a paso (toca Seguir)</option><option value=&quot;1300&quot;>Lenta</option><option value=&quot;800&quot;>Normal</option><option value=&quot;400&quot;>Rápida</option><option value=&quot;0&quot;>Sin pausas</option></select>
+    <label class=&quot;f&quot;>Cinemáticas</label>
+    <select id=&quot;nCine&quot;><option value=&quot;1&quot;>Con cinemáticas</option><option value=&quot;0&quot;>Sin cinemáticas</option></select>`, undefined, !!home);
   $('nMode').value = cfg.mode; $('nCoy').value = cfg.coy; $('nTut').value = cfg.tutorial ? '1' : '0'; $('nSp').value = String(sp); $('nPl').value = String(cfg.players || 1);
   $('nSp').onchange = e => { cfg.speed = +e.target.value; savePrefs(); };
+  $('nCine').value = cineOn() ? '1' : '0'; $('nCine').onchange = e => setCine(e.target.value === '1');
   if ($('mUndo')) $('mUndo').onclick = () => { closeSheet(true); undo(); };
   if ($('mCont')) $('mCont').onclick = () => { closeSheet(true); cfg = Object.assign(cfg, sv.cfg); if (cfg.link === 'bt') cfg.link = cfg.players === 1 ? 'solo' : 'local'; replayChoices(sv.choices); persist(); };
   if ($('mDel')) $('mDel').onclick = () => { try { try { localStorage.removeItem(SAVE); } catch (e) { } } catch (e) { } menuSheet(true); };
@@ -2071,12 +2315,12 @@ function persist() {
 }
 function dropNetSave() { try { localStorage.removeItem(SAVE_NET); } catch (e) { } }
 function savePrefs() { try { localStorage.setItem('conce_prefs', JSON.stringify({ speed: cfg.speed, tutorial: cfg.tutorial })); } catch (e) { } }
-function resetRuntime() { queue = []; log = []; pending = null; over = null; sel = null; running = false; token++; skipping = false; $('toast').classList.remove('on'); $('dice').classList.remove('on'); hideScenes(); coachHide(); $('tuto').classList.remove('on'); }
+function resetRuntime() { if (cineDone) cineDone(); queue = []; log = []; pending = null; over = null; sel = null; running = false; token++; skipping = false; $('toast').classList.remove('on'); $('dice').classList.remove('on'); hideScenes(); coachHide(); $('tuto').classList.remove('on'); }
 function startNew() { beginGame(); }
 function beginGame() {
   cfg.tuto = tutoNext; tutoNext = false; tutoSeen = {}; tutoRound = 1;
   gameOn = true; resetRuntime(); if (cfg.link !== 'bt') inbox = []; G = makeGame(cfg.seed, cfg.mode, cfg.coy, gameMods()); choices = []; persist(); savePrefs();
-  fit(); curHl = {}; cur = snap(G.S); paint(cur, {});
+  fit(); curHl = {}; cur = snap(G.S); paint(cur, {}); cineResetLib(cur);
   advance();
   introSheet();
 }
@@ -2103,7 +2347,7 @@ function replayChoices(list) {
     }
     r = G.run.next();
   }
-  fit(); cur = snap(G.S); curHl = last &amp;&amp; last.hl || {}; paint(cur, curHl);
+  fit(); cur = snap(G.S); curHl = last &amp;&amp; last.hl || {}; paint(cur, curHl); cineResetLib(cur);
   if (pending) { sel = null; autoSel(); paint(cur, pending.hl); renderBar(); }
   else if (over) showEnd(over);
   if (broken >= 0) openSheet('Partida recuperada en parte', `<p>La partida guardada no coincide con esta versión del juego desde la decisión ${broken + 1} de ${list.length}. Se recuperó hasta ahí y puedes seguir jugando desde ese punto.</p>`, undefined, false, true);
@@ -2151,7 +2395,7 @@ start();
 <script>
 const box=document.getElementById('intro'),v=document.getElementById('iv'),snd=document.getElementById('iSnd'),pl=document.getElementById('iPlay');
 let has=true;
-function done(){box.classList.remove('on');try{v.pause()}catch(e){}try{localStorage.setItem('conce_intro_seen_v2','1')}catch(x){}}
+function done(){box.classList.remove('on');try{v.pause()}catch(e){}try{localStorage.setItem('conce_intro_seen_v3','1')}catch(x){}}
 function sndTxt(){snd.textContent=v.muted?'🔇 Sin sonido':'🔊 Sonido'}
 function start(){
   if(!has)return;
@@ -2165,7 +2409,7 @@ pl.onclick=function(){pl.style.display='none';v.muted=false;sndTxt();v.play().ca
 snd.onclick=function(){v.muted=!v.muted;sndTxt();if(v.paused)v.play().catch(function(){})};
 document.getElementById('iSkip').onclick=done;
 v.addEventListener('click',function(){if(v.paused)v.play().catch(function(){});else v.pause()});
-let seen=false;try{seen=localStorage.getItem('conce_intro_seen_v2')==='1'}catch(e){}
+let seen=false;try{seen=localStorage.getItem('conce_intro_seen_v3')==='1'}catch(e){}
 if(!seen)start();
 addEventListener('message',function(e){if(e.data==='story')start()});
 var gm=document.getElementById('game');
