@@ -1465,7 +1465,7 @@ const stepMode = ev => spd() === -1 &amp;&amp; ev.lvl >= 3 &amp;&amp; !skipping;
 let goOn = null;
 function hold(ms, ev) {   // espera el tiempo, o el toque en «Seguir» en paso a paso
   if (!stepMode(ev)) return sleep(ms);
-  return new Promise(res => { let done = false; const fin = () => { if (done) return; done = true; goOn = null; clearInterval(iv); res(); }; goOn = fin; const iv = setInterval(() => { if (skipping) fin(); }, 120); });
+  return new Promise(res => { let done = false; const fin = () => { if (done) return; done = true; goOn = null; clearInterval(iv); res(); }; goOn = fin; const iv = setInterval(() => { if (skipping || !document.querySelector('#fight.on #fNext,#cardv.on #cNext,#toast.on #bNext')) fin(); }, 120); });
 }
 function nextBtn(ev, id) { return stepMode(ev) ? `<button class=&quot;skip go&quot; id=&quot;${id}&quot;>Seguir ›</button>` : ''; }
 function wireNext(id) { const b = $(id); if (b) b.onclick = () => { if (goOn) goOn(); }; }
@@ -1530,7 +1530,7 @@ const ICONS = {
 const ic = k => ICONS[k] ? `<span class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot;>${ICONS[k]}</svg></span>` : '';
 const GROUP_IC = { 'Asamblea': 'asamblea', 'Espacio popular': 'espacio', 'Reclutar': 'reclutar', 'Mover': 'mover', 'Disputar': 'ataque', 'Especial': 'especial' };
 const FAVI = { R: 0, F: 1, N: 2, P: 3 };
-function hideScenes() { $('fight').classList.remove('on'); $('cardv').classList.remove('on'); }
+function hideScenes() { $('fight').classList.remove('on'); $('cardv').classList.remove('on'); if (goOn) goOn(); }
 function showFight(ev, st) {
   const d = ev.dice, src = ev.hl.src, dst = ev.hl.dst, a = d.fac, x = d.x != null ? d.x : -1;
   const m = Math.min(d.att.length, d.def.length);
@@ -1761,7 +1761,7 @@ function drainInbox() {
 /* ---------- hojas ---------- */
 let sheetLock = false;
 function openSheet(title, html, onClose, lock, info) {
-  hideScenes();
+  if (pending &amp;&amp; owns(pending.fac)) hideScenes();   // solo una decisión tuya tapa la escena; mirar el mapa no
   $('shT').textContent = title; $('shB').innerHTML = html; $('shB').scrollTop = 0;
   const sh = $('sheet'); sh.classList.remove('min'); sh.classList.toggle('info', !!info); sh.classList.toggle('nolock-hide', !!lock);
   $('scrim').classList.toggle('on', !info); sh.classList.add('on'); sheetLock = !!lock; sh._onClose = onClose;
