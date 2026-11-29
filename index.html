@@ -138,6 +138,22 @@ body.land #cardv{left:calc(var(--lp) / 2);top:8px;width:min(220px,52vh,calc(var(
 .bts{display:flex;flex-direction:column;gap:6px;margin-left:auto;flex:none;align-items:stretch}
 #cardv .bts{flex-direction:row;margin:0}
 .skip.go{background:var(--ink)!important;color:#fff!important;font-weight:700}
+/* partida tutorial */
+#tuto{left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:7;padding:14px 16px 12px;display:none;border:3px solid var(--reb,#d6402f);max-height:58vh;overflow:auto}
+#tuto.on{display:block;animation:in .18s ease-out}
+#tuto small{display:block;font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--reb,#d6402f);margin-bottom:4px}
+#tuto p{margin:0 0 8px;font-size:14.5px;line-height:1.45}
+#tuto ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.45}
+#tuto button{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700;font-family:inherit;display:block;margin:4px 0 0 auto;position:sticky;bottom:0;box-shadow:0 0 0 6px var(--panel)}
+#tuto .fd{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:3px}
+.tutotip{display:block;background:#fff3ef;border-left:4px solid var(--reb,#d6402f);border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.tutotip b.h{display:block;font-size:11px;letter-spacing:.8px;color:var(--reb,#d6402f)}
+#tuto.top{bottom:auto;top:calc(104px + env(safe-area-inset-top))}
+#bar,#toast,#coach,#tuto{max-width:600px;margin-left:auto;margin-right:auto}
+body.land #tuto{left:calc(10px + env(safe-area-inset-left));right:auto;bottom:10px;top:auto;width:calc(var(--lp) - 20px);max-width:none;margin:0;max-height:calc(100vh - 20px)}
+body.land #tuto p,body.land #tuto ul{font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted);margin:10px 2px 0}
+.chk input{width:18px;height:18px}
 /* hojas */
 #scrim{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(20,28,40,.38);z-index:20;display:none}
 #scrim.on{display:block}
@@ -225,6 +241,7 @@ body.land .qr{width:min(240px,52vh);height:auto;margin:4px auto}
   <div id=&quot;fight&quot;></div>
   <div id=&quot;cardv&quot;></div>
   <div id=&quot;coach&quot; class=&quot;fl&quot;></div>
+  <div id=&quot;tuto&quot; class=&quot;fl&quot;></div>
   <div id=&quot;bar&quot; class=&quot;fl&quot;></div>
 
   <div id=&quot;scrim&quot;></div>
@@ -318,7 +335,7 @@ function makeGame(seed, modeKey, coyKey, modsIn) {
   const RES = MODS.res;
   const M = MODES[modeKey || 'express'];
   const COY = Object.assign({}, COYS[coyKey || 'media'], (COYS[coyKey || 'media'].byMode || {})[modeKey] || {});
-  const GOAL = M.key !== 'express' ? COY.goalC : M.goal, ROUNDS = M.rounds, C = M.coins;
+  const GOAL = M.key !== 'express' ? COY.goalC : M.goal, ROUNDS = MODS.rounds || M.rounds, C = M.coins;
   if (MODS.human &amp;&amp; !MODS.humans) MODS.humans = [0];
   if (MODS.humans) MODS.players = MODS.humans.length === 1 ? 1 : 4;
   const H = f => !!MODS.humans &amp;&amp; MODS.humans.includes(f);
@@ -1165,7 +1182,7 @@ function makeGame(seed, modeKey, coyKey, modsIn) {
     yield { lvl: 0, fac: -1, kind: 'fin', winner: 'orden', title: `Gana el Orden: ${FN[sc[0].fac]}`, text: [`Los Rebeldes no llegaron a ${GOAL} territorios liberados en ${ROUNDS} rondas.`, `Poder del Orden (2 puntos por territorio, 3 por Alto${C ? ', más 1 por cada 2 de moneda' : ''}): ${sc.map(s => `${FN[s.fac]} ${s.p}`).join(', ')}. El empate lo gana el neoliberal, y después el autoritario.`], rule: C ? 'En esta simulación no se cuentan los puntos por pacto.' : 'En Express el Poder del Orden cuenta solo territorios.', hl: {} };
   }
   function* guard(g) { let x = g.next(); while (!x.done) { for (let t = 0; t < S.deuda.length; t++) if (S.deuda[t] > S.f[t][R]) S.deuda[t] = S.f[t][R]; const c = yield x.value; x = g.next(c); } return x.value; }
-  return { S, M, GOAL, COY, MODS, run: guard(run()), ctrl, lib, nlib, total, controlled, __cupo: cupoOf, VERSION: ENGINE_VERSION, rolls: () => rolls };
+  return { S, M, GOAL, COY, MODS, ROUNDS, run: guard(run()), ctrl, lib, nlib, total, controlled, __cupo: cupoOf, VERSION: ENGINE_VERSION, rolls: () => rolls };
 }
 
 
@@ -1179,7 +1196,7 @@ function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); f
 let G = null, cfg = { mode: 'express', coy: 'media', seed: 1, tutorial: true, speed: 800, players: 1, link: 'solo' };
 let mine = [0], inbox = [], gameOn = false;
 const owns = f => cfg.link === 'solo' ? f === R : (cfg.link === 'local' ? true : mine.includes(f));
-const gameMods = () => cfg.players === 1 ? { human: true } : { humans: [0, 1, 2, 3], orderTeam: cfg.players === 2 };
+const gameMods = () => cfg.players === 1 ? (cfg.tuto ? { human: true, rounds: 2 } : { human: true }) : { humans: [0, 1, 2, 3], orderTeam: cfg.players === 2 };
 let rollAt = [], choices = [], log = [], queue = [], running = false, pending = null, over = null, cur = null, skipping = false;
 let sel = null, curHl = {}, token = 0;
 const SAVE = 'conce_save_v1', SAVE_NET = 'conce_net_v1', COACHED = 'conce_coach_v1';
@@ -1394,7 +1411,7 @@ function clearTargets() { TER.forEach((_, i) => polyEls[i].classList.remove('dim
 function renderHud(st) {
   if (!G) return;
   const n = nlibOf(st);
-  let h = `<div class=&quot;pill&quot;><span>Ronda <b>${st.round || 1}</b>/${G.M.rounds}</span><small>★ ${n}/${G.GOAL}</small></div>`;
+  let h = `<div class=&quot;pill&quot;><span>Ronda <b>${st.round || 1}</b>/${G.ROUNDS || G.M.rounds}</span><small>★ ${n}/${G.GOAL}</small></div>`;
   const bits = [`Comunidad <b>${st.coin[R]}</b>`];
   if (G.M.coins) bits.push(`Malestar <b>${st.mal}</b>`);
   h += `<button class=&quot;pill sm&quot; id=&quot;bSt&quot;>${bits.join(' · ')}</button>`;
@@ -1423,7 +1440,9 @@ async function play() {
     if (ev.kind === 'decision') { pending = ev; sel = null; if (owns(ev.fac)) autoSel(); paint(st, ev.hl); renderBar(); setTimeout(drainInbox, 0); break; }
     pending = null; renderBar();
     paint(st, ev.hl);
+    if (ev.kind === 'fin' &amp;&amp; cfg.tuto) { over = ev; tutoEnd(ev); try { try { localStorage.removeItem(SAVE); } catch (e) { } } catch (e) { } break; }
     if (ev.kind === 'fin') { over = ev; showEnd(ev); try { localStorage.removeItem(cfg.link === 'bt' ? SAVE_NET : SAVE); } catch (e) { } break; }
+    if (cfg.tuto) { tutoRound = st.round || 1; await tutoEvent(ev); if (my !== token) return; }
     await showEvent(ev, my, st);
   }
   running = false;
@@ -1437,12 +1456,12 @@ function readMs(ev, extra) {
 }
 function evDelay(ev, extra, min) {
   if (skipping) return 0;
-  const f = cfg.speed === -1 ? 1.5 : (SPF[cfg.speed] != null ? SPF[cfg.speed] : 1);
+  const sp = spd(), f = sp === -1 ? 1.5 : (SPF[sp] != null ? SPF[sp] : 1);
   if (f === 0) return 0;
   const lv = ev.lvl >= 3 ? 1 : ev.lvl === 2 ? .7 : .5;
   return Math.max(min || 0, readMs(ev, extra)) * f * lv;
 }
-const stepMode = ev => cfg.speed === -1 &amp;&amp; ev.lvl >= 3 &amp;&amp; !skipping;
+const stepMode = ev => spd() === -1 &amp;&amp; ev.lvl >= 3 &amp;&amp; !skipping;
 let goOn = null;
 function hold(ms, ev) {   // espera el tiempo, o el toque en «Seguir» en paso a paso
   if (!stepMode(ev)) return sleep(ms);
@@ -1539,6 +1558,122 @@ function showCard(ev, c) {
   $('cSkip').onclick = () => { skipping = true; hideScenes(); };
 }
 
+
+/* ---------- partida tutorial: 2 rondas de Épica, explicadas paso a paso ---------- */
+const TUTO_OFF = 'conce_tuto_off';
+let tutoNext = false, tutoSeen = {}, tutoRound = 1;
+const spd = () => cfg.tuto ? (tutoRound >= 2 ? 800 : -1) : cfg.speed;
+const fdot = f => `<i class=&quot;fd&quot; style=&quot;background:${FHEX[f]}&quot;></i>`;
+function startTutorial() {
+  if (cfg.link === 'bt') leaveNet();
+  cfg.link = 'solo'; cfg.players = 1; cfg.mode = 'epica'; cfg.coy = 'media'; cfg.seed = 2026;
+  tutoNext = true; beginGame();
+}
+function tutoOffer() {
+  let off = false; try { off = !!localStorage.getItem(TUTO_OFF); } catch (e) { }
+  if (off) return false;
+  openSheet('¿Primera vez en Rebelión en Conce?', `${portada()}<p>Te proponemos una <b>partida tutorial</b>: dos rondas cortas en las que te explicamos paso a paso qué hacer, qué hace cada facción del Orden y en qué momentos juegas tú.</p><p>Dura unos 10 minutos.</p>
+    <button class=&quot;btn&quot; id=&quot;tGo&quot;>Jugar la partida tutorial</button><button class=&quot;btn alt&quot; id=&quot;tNo&quot;>Ahora no</button>
+    <label class=&quot;chk&quot;><input type=&quot;checkbox&quot; id=&quot;tNever&quot;> No volver a preguntar</label>`, undefined, true);
+  const never = () => { if ($('tNever') &amp;&amp; $('tNever').checked) { try { localStorage.setItem(TUTO_OFF, '1'); } catch (e) { } } };
+  $('tGo').onclick = () => { never(); closeSheet(true); startTutorial(); };
+  $('tNo').onclick = () => { never(); closeSheet(true); menuSheet(true); };
+  return true;
+}
+function tutoIntro() {
+  openSheet('Partida tutorial', `${portada()}<p>Vas a jugar <b>2 rondas</b> de una partida <b>Épica</b>, la modalidad más completa. Una Épica de verdad dura 12 rondas.</p>
+  <p>Tú juegas con los ${fdot(R)}<b>Rebeldes</b>. Las tres facciones del Orden las juega el Autómata: ${fdot(F)}Autoritarios, ${fdot(NE)}Neoliberales y ${fdot(PR)}Progresistas.</p>
+  <p>En la <b>ronda 1</b> todo va paso a paso: cada vez que pase algo, toca <b>Seguir</b> para avanzar. En la <b>ronda 2</b> el Orden juega solo, a velocidad Normal, como en una partida de verdad.</p>
+  <button class=&quot;btn&quot; id=&quot;iGo&quot;>Empezar</button>`, () => {}, true);
+  $('iGo').onclick = () => closeSheet(true);
+}
+function tutoSay(html, top) {
+  return new Promise(res => {
+    const e = $('tuto');
+    e.classList.toggle('top', !!top);
+    e.innerHTML = `<small>TUTORIAL</small>${html}<button id=&quot;tOk&quot;>Seguir ›</button>`;
+    e.classList.add('on'); e.scrollTop = 0;
+    $('tOk').onclick = () => { e.classList.remove('on'); res(); };
+  });
+}
+function tutoKey(ev) {
+  const r = tutoRound, f = ev.fac;
+  if (ev.kind === 'setup') return /^Coyuntura/.test(ev.title) ? 'coy' : 'tablero';
+  if (ev.kind === 'ronda') return 'ronda' + r;
+  if (ev.kind === 'turno') return f === R ? 'turnoR' + (r >= 2 ? '2' : '') : 'turno' + f;
+  if (ev.kind === 'cierre') return 'cierre' + r;
+  if (['malestar', 'evento', 'pacto', 'comunidad', 'automata', 'ataque'].includes(ev.kind)) return ev.kind;
+  if (f !== R &amp;&amp; ['refuerzo', 'especial', 'carta'].includes(ev.kind)) return ev.kind + 'O';
+  if (f === R &amp;&amp; ['asamblea', 'espacio', 'result'].includes(ev.kind)) return ev.kind + 'R';
+  return null;
+}
+const TUTO_EV = {
+  tablero: () => `<p>Este es Conce: <b>15 territorios</b> repartidos en <b>4 sectores</b> (Barrio Norte, Puchacay, Conce Centro y Sector Biobío).</p><p>Cada círculo es una facción y el número dice cuántas fichas tiene ahí: ${fdot(R)}Rebeldes, ${fdot(F)}Autoritarios, ${fdot(NE)}Neoliberales y ${fdot(PR)}Progresistas.</p><p>El <b>borde grueso</b> de un territorio muestra quién lo controla: la facción que tiene más fichas que cada una de las otras.</p>`,
+  coy: () => `<p>La <b>coyuntura</b> es el momento que vive Conce. Esta partida es en <b>Efervescencia</b>: empiezan las asambleas y los paros, y los Rebeldes parten con 3 de Comunidad.</p><p>En <b>Aletargamiento</b> la rebelión lo tiene más difícil; en <b>Crisis orgánica</b>, más fácil.</p>`,
+  ronda1: () => `<p>Empieza la <b>ronda 1 de 2</b>. Cada ronda tiene tres momentos:</p><ul><li><b>Inicio:</b> se mueve el Malestar y se da vuelta una carta de evento.</li><li><b>Turnos:</b> juegas tú primero, y después Autoritarios, Neoliberales y Progresistas.</li><li><b>Cierre:</b> se cuentan los territorios liberados.</li></ul>`,
+  malestar: () => `<p>El <b>Malestar</b> mide la rabia que hay en Conce. Lo suben la represión, la crisis y algunas cartas; las reformas lo bajan.</p><p>Cuando llega a <b>4, 8 y 12</b> pasan cosas en el tablero.</p>`,
+  evento: () => `<p>Al inicio de cada ronda se da vuelta una <b>carta de evento</b>: algo que pasa en la ciudad, como un paro o un temporal. Algunas ayudan a los Rebeldes y otras al Orden.</p><p>Nadie la elige. Los Progresistas a veces la cancelan con su Comisión.</p>`,
+  pacto: () => `<p>Las facciones del Orden pueden <b>pactar</b> entre ellas:</p><ul><li><b>Consenso:</b> las dos ganan 1 moneda por ronda.</li><li><b>Mano dura:</b> gana 1 moneda por ronda solo quien lo propone.</li></ul><p>Los pactos son públicos, y atacar a un aliado rompe el pacto para siempre.</p>`,
+  turnoR: () => `<p><b>Ahora es tu turno.</b> Aquí juegas tú.</p><p>Tu meta es <b>liberar 3 territorios</b>. Un territorio queda liberado cuando lo controlas, tiene una <b>Asamblea</b> y <b>2 Espacios populares</b>.</p><p>Primero pones tus refuerzos y después tienes <b>3 acciones</b>. En Épica, además, puedes jugar una carta de ataque como acción extra.</p>`,
+  turnoR2: () => `<p><b>Ronda 2, tu turno.</b> Ya conoces los pasos. Desde aquí te aviso solo lo que sea nuevo.</p>`,
+  ['turno' + 1]: () => `<p>Ahora juegan los ${fdot(F)}<b>Autoritarios</b>. <b>Tú no decides nada:</b> solo miras lo que hacen.</p><p>Su moneda es el <b>Miedo</b>. Con ella hacen Rondas de orden para reprimir, Estado de excepción para bloquear un territorio y Pánico moral para sumar más Miedo.</p>`,
+  ['turno' + 2]: () => `<p>Ahora juegan los ${fdot(NE)}<b>Neoliberales</b>. Tampoco decides tú.</p><p>Su moneda es el <b>Capital</b>. Con Black Friday ponen fichas en todos sus territorios, con la Oferta ponen una ficha sin dados y con el Crédito endeudan fichas ajenas.</p>`,
+  ['turno' + 3]: () => `<p>Ahora juegan los ${fdot(PR)}<b>Progresistas</b>, el último turno de la ronda.</p><p>Su moneda es la <b>Reforma</b>. Con la Mesa de diálogo te ofrecen negociar, con la Ley de papel protegen un territorio y con la Comisión cancelan cartas.</p><p>Si te ofrecen una Mesa, esa decisión sí es tuya, aunque no sea tu turno.</p>`,
+  refuerzoO: () => `<p>Cada turno parte con <b>refuerzos</b>: fichas nuevas según cuántos territorios controla esa facción.</p>`,
+  automata: () => `<p>El <b>Autómata</b> decide por el Orden: por cada acción roba una carta de su mazo, con órdenes como Atacar, Reclutar o Zona rebelde.</p>`,
+  especialO: () => `<p>Esta es una <b>regla especial</b>: una jugada que solo esa facción puede hacer, pagada con su moneda.</p>`,
+  ataque: () => `<p>Una <b>disputa</b>: el que ataca tira hasta <b>3 dados</b> y el que defiende hasta <b>2</b>.</p><p>Se compara el dado más alto de cada uno, después el segundo, y quien pierde cada par saca una ficha. Si empatan gana la defensa, salvo cuando atacan los Rebeldes.</p><p>Se repite hasta que gana uno o al atacante le queda 1 ficha.</p>`,
+  cartaO: () => `<p>En Épica cada facción tiene <b>cartas de ataque</b>: roba 3 al empezar y 1 por ronda, y puede jugar una por turno como acción extra.</p>`,
+  asambleaR: () => `<p>Pusiste una <b>Asamblea</b>: es el primer paso para liberar ese territorio. Ahora necesita 2 Espacios populares y seguir bajo tu control.</p>`,
+  espacioR: () => `<p>Pusiste un <b>Espacio popular</b>. Con 2 Espacios, una Asamblea y el control, el territorio queda liberado al cierre de la ronda.</p>`,
+  resultR: () => `<p>Así termina una disputa: el texto te dice cuántas fichas perdió cada uno y quién quedó controlando el territorio.</p>`,
+  comunidad: () => `<p>¡Liberaste un territorio! Si está fuera de Puchacay, tu <b>Comunidad</b> sube 1, una sola vez por territorio.</p>`,
+  cierre1: () => `<p><b>Cierre de la ronda.</b> Se revisa cuántos territorios liberaste. Con 3 ganas la partida.</p><p>Si se acaban las rondas antes, gana el Orden: la facción con más poder.</p>`,
+  ronda2: () => `<p>Empieza la <b>ronda 2 de 2</b>, la última del tutorial.</p><p>Ahora el Orden juega <b>solo, a velocidad Normal</b>, sin esperar que toques Seguir. Así se ve una partida de verdad. Si algo se te pasa, el botón de la lista, arriba, abre el registro de todo lo que ocurrió.</p>`,
+};
+async function tutoEvent(ev) {
+  const k = tutoKey(ev);
+  if (!k || tutoSeen[k] || !TUTO_EV[k]) return;
+  tutoSeen[k] = 1;
+  paint(cur, ev.hl || {});
+  await tutoSay(TUTO_EV[k](ev));
+}
+const TUTO_DEC = {
+  refuerzo: () => `<p><b>Tus refuerzos.</b> Toca un territorio resaltado para poner cada ficha. Solo puedes ponerlas donde ya tienes fichas rojas.</p>`,
+  acciones: () => `<p><b>Elige una acción abajo</b> y después toca el territorio en el mapa. Cada una gasta 1 de tus 3 acciones:</p><ul><li><b>Asamblea:</b> donde tienes más fichas que cada otra facción.</li><li><b>Espacio:</b> Trabajo, Educación, Salud o Barrio, en un territorio con Asamblea.</li><li><b>Reclutar:</b> 1 ficha más donde ya estás.</li><li><b>Mover:</b> hasta 3 fichas a un territorio vecino.</li><li><b>Disputar:</b> atacar un territorio vecino con dados.</li></ul><p><b>Terminar turno</b> le pasa el juego al Orden.</p>`,
+  espacio: () => `<b class=&quot;h&quot;>TUTORIAL</b>Los Espacios populares se ponen en territorios con Asamblea, y necesitas 2 para liberar. Cada uno tiene su efecto: Barrio frena las Rondas de orden, Trabajo ignora la Deuda, Salud conserva 1 ficha al perder una disputa y Educación impide que la Mesa de diálogo te quite fichas.`,
+  cartaR: () => `<b class=&quot;h&quot;>TUTORIAL</b>Puedes jugar una de tus cartas de ataque como acción extra, o guardarla para otro turno.`,
+  objetivo: () => `<b class=&quot;h&quot;>TUTORIAL</b>Elige sobre qué territorio cae esta jugada.`,
+  pactoR: () => `<b class=&quot;h&quot;>TUTORIAL</b>Te toca decidir sobre un pacto. Si lo aceptas, queda a la vista de todos.`,
+  mesa: () => `<b class=&quot;h&quot;>TUTORIAL</b>Los Progresistas te ofrecen una Mesa de diálogo. Aunque no es tu turno, esta decisión es tuya: si aceptas ganas 1 de Comunidad, pero 1 ficha tuya se pasa a ellos.`,
+};
+function tutoTip(id) {
+  if (!cfg.tuto || tutoSeen['d' + id] || !TUTO_DEC[id]) return '';
+  tutoSeen['d' + id] = 1;
+  return `<span class=&quot;tutotip&quot;>${TUTO_DEC[id]()}</span>`;
+}
+function tutoBar(id) {
+  if (!cfg.tuto || tutoSeen['d' + id] || !TUTO_DEC[id]) return;
+  tutoSeen['d' + id] = 1;
+  const e = $('tuto');
+  e.classList.add('top');
+  e.innerHTML = `<small>TUTORIAL</small>${TUTO_DEC[id]()}<button id=&quot;tOk&quot;>Entendido</button>`;
+  e.classList.add('on'); e.scrollTop = 0;
+  $('tOk').onclick = () => e.classList.remove('on');
+}
+function tutoEnd(ev) {
+  try { localStorage.setItem(TUTO_OFF, '1'); } catch (e) { }
+  openSheet('Terminó el tutorial', `<div class=&quot;endart&quot; style=&quot;background:${FTINT[R]}&quot;>${art(R)}</div>
+  <p>Jugaste 2 rondas de una partida <b>Épica</b>: 12 rondas, monedas, Malestar, cartas de evento y cartas de ataque. En una partida completa tendrías 10 rondas más para liberar 3 territorios.</p>
+  <p>Hay otras dos modalidades:</p>
+  <ul><li><b>Clásica:</b> 8 rondas, con monedas, Malestar y cartas de evento, pero sin cartas de ataque.</li><li><b>Express:</b> 5 rondas, sin monedas ni cartas. Basta controlar un territorio y ponerle una Asamblea para liberarlo, y las reglas especiales del Orden son automáticas. Es la más rápida.</li></ul>
+  <p><b>Velocidad:</b> en el menú eliges cómo ver lo que hace el Orden: <b>Paso a paso</b> (como la ronda 1), <b>Lenta</b>, <b>Normal</b> (como la ronda 2), <b>Rápida</b> o <b>Sin pausas</b>, donde solo ves tus propias disputas.</p>
+  <p><b>Ayudas:</b> si eliges «Con tutorial» al empezar una partida Express, el juego te recuerda cada regla la primera vez que aparece.</p>
+  <button class=&quot;btn&quot; id=&quot;tPlay&quot;>Jugar una partida</button><button class=&quot;btn alt&quot; id=&quot;tAgain&quot;>Repetir el tutorial</button>`, () => {}, true);
+  $('tPlay').onclick = () => { closeSheet(true); gameOn = false; cfg.tuto = false; menuSheet(true); };
+  $('tAgain').onclick = () => { closeSheet(true); startTutorial(); };
+}
+
 /* ---------- decisiones del jugador ---------- */
 const GROUP_ORDER = ['Asamblea', 'Espacio popular', 'Reclutar', 'Mover', 'Disputar', 'Especial'];
 function groupsOf(ev) { const m = {}; ev.options.forEach(o => { (m[o.group] = m[o.group] || []).push(o); }); return m; }
@@ -1564,13 +1699,13 @@ function renderBar() {
   if (gs['Refuerzo']) {
     b.innerHTML = `<p class=&quot;hint&quot;><b>${pending.title}</b><br>Toca un territorio resaltado para poner la ficha.</p>`;
     coachMaybe('refuerzo', 'Cada turno empiezas poniendo <b>refuerzos</b>: fichas rojas en territorios donde ya tienes presencia. Mira el recuadro rojo de cada territorio para ver cuántas tienes.');
-    markTargets(); return;
+    tutoBar('refuerzo'); markTargets(); return;
   }
-  if (gs['Espacio']) { b.classList.remove('on'); openChoice('Elige el primer Espacio popular', pending.text[0], gs['Espacio'], false); return; }
-  if (gs['Carta']) { b.classList.remove('on'); openChoice('Carta de ataque', pending.text[0], gs['Carta'], false); return; }
-  if (gs['Objetivo']) { b.classList.remove('on'); openChoice(pending.title, pending.text[0], gs['Objetivo'], false); return; }
-  if (gs['Pacto']) { b.classList.remove('on'); openChoice(pending.title, pending.text[0], gs['Pacto'], false); return; }
-  if (gs['Mesa']) { b.classList.remove('on'); openChoice(pending.title, pending.text[0], gs['Mesa'], false); return; }
+  if (gs['Espacio']) { b.classList.remove('on'); openChoice('Elige el primer Espacio popular', tutoTip('espacio') + pending.text[0], gs['Espacio'], false); return; }
+  if (gs['Carta']) { b.classList.remove('on'); openChoice('Carta de ataque', tutoTip('cartaR') + pending.text[0], gs['Carta'], false); return; }
+  if (gs['Objetivo']) { b.classList.remove('on'); openChoice(pending.title, tutoTip('objetivo') + pending.text[0], gs['Objetivo'], false); return; }
+  if (gs['Pacto']) { b.classList.remove('on'); openChoice(pending.title, tutoTip('pactoR') + pending.text[0], gs['Pacto'], false); return; }
+  if (gs['Mesa']) { b.classList.remove('on'); openChoice(pending.title, tutoTip('mesa') + pending.text[0], gs['Mesa'], false); return; }
   const chips = GROUP_ORDER.filter(g => gs[g]).map(g => `<button class=&quot;chipb ${sel === g ? 'on' : ''}&quot; data-g=&quot;${g}&quot;>${ic(GROUP_IC[g])}${g === 'Espacio popular' ? 'Espacio' : g}<i>${gs[g].length}</i></button>`).join('');
   const t = pending.title.replace(': elige qué hacer', '') + (cfg.link !== 'solo' ? ` · ${FN[pending.fac]}` : '');
   b.innerHTML = `<p class=&quot;hint&quot;><b>${t}</b> · ${sel ? hintFor(sel) : 'Elige qué hacer.'}</p><div class=&quot;chips&quot;>${chips}<button class=&quot;chipb end&quot; data-g=&quot;Terminar&quot;>Terminar turno</button></div>`;
@@ -1581,6 +1716,7 @@ function renderBar() {
     sel = sel === g ? null : g; renderBar(); paint(cur, curHl);
   });
   coachMaybe('acciones', 'Tienes <b>3 acciones</b> por turno (2 en Express para el Orden). Cada una cuesta una: poner una Asamblea, reclutar una ficha, mover o disputar un territorio. Puedes <b>terminar el turno</b> antes.');
+  tutoBar('acciones');
   if (gs['Asamblea']) coachMaybe('asamblea', 'Una <b>Asamblea</b> se pone donde tienes más fichas que cada otra facción. Con 3 territorios liberados ganas: ese es tu objetivo.');
   markTargets();
 }
@@ -1654,7 +1790,7 @@ function statusSheet() {
   const tot = FN.map((_, f) => st.f.reduce((n, v) => n + v[f], 0));
   const cn = FN.map((_, f) => TER.reduce((n, _, t) => n + (ctrlOf(st, t) === f ? 1 : 0), 0));
   const rows = FN.map((n, f) => `<div class=&quot;fact&quot;><i class=&quot;dot&quot; style=&quot;background:${FCOL[f]}&quot;></i><b>${n}</b><span style=&quot;margin-left:auto;text-align:right&quot;>${tot[f]} fichas · ${cn[f]} terr.${G.M.coins || f === R ? ` · ${COIN[f]} ${st.coin[f]}` : ''}</span></div>`).join('');
-  openSheet('Estado de la partida', `${rows}<div class=&quot;kv&quot;><span>Ronda</span><span>${st.round} de ${G.M.rounds}</span><span>Liberados</span><span>${nlibOf(st)} de ${G.GOAL}</span>${G.M.coins ? `<span>Malestar</span><span>${st.mal}${st.revuelta ? ' (revuelta)' : ''}</span>` : ''}<span>Coyuntura</span><span>${G.COY.name}</span></div><p style=&quot;color:#6a7482;font-size:13px&quot;>Cada 3 puntos de Comunidad bajan 1 la dificultad de los territorios cuando atacas. Ganas con ${G.GOAL} territorios liberados al cierre de una ronda.</p>`, undefined, false, true);
+  openSheet('Estado de la partida', `${rows}<div class=&quot;kv&quot;><span>Ronda</span><span>${st.round} de ${G.ROUNDS || G.M.rounds}</span><span>Liberados</span><span>${nlibOf(st)} de ${G.GOAL}</span>${G.M.coins ? `<span>Malestar</span><span>${st.mal}${st.revuelta ? ' (revuelta)' : ''}</span>` : ''}<span>Coyuntura</span><span>${G.COY.name}</span></div><p style=&quot;color:#6a7482;font-size:13px&quot;>Cada 3 puntos de Comunidad bajan 1 la dificultad de los territorios cuando atacas. Ganas con ${G.GOAL} territorios liberados al cierre de una ronda.</p>`, undefined, false, true);
 }
 function logSheet() {
   const items = log.filter(e => e.lvl <= 3 &amp;&amp; e.kind !== 'decision').slice(-80).reverse().map(e => `<div class=&quot;logli&quot;><i class=&quot;dot&quot; style=&quot;background:${e.fac >= 0 ? FCOL[e.fac] : '#8a93a0'}&quot;></i><div><b>${e.title}</b>${e.text.map(t => `<span>${t}</span>`).join('')}</div></div>`).join('');
@@ -1686,6 +1822,7 @@ function menuSheet(home) {
     <label class=&quot;f&quot;>Tutorial</label>
     <select id=&quot;nTut&quot;><option value=&quot;1&quot;>Con tutorial</option><option value=&quot;0&quot;>Sin tutorial</option></select>
     <button class=&quot;btn&quot; id=&quot;mNew&quot;>Empezar partida nueva (este teléfono)</button>
+    <button class=&quot;btn alt&quot; id=&quot;mTuto&quot;>Partida tutorial: aprende a jugar</button>
     <button class=&quot;btn alt&quot; id=&quot;mHost&quot;>Crear partida por Bluetooth (QR)</button>
     <button class=&quot;btn alt&quot; id=&quot;mJoin&quot;>Unirme a una partida (escanear QR)</button>
     <button class=&quot;opt&quot; id=&quot;mFb&quot;><b>Enviar un comentario</b>Cuéntanos qué te pareció, con puñitos rebeldes.</button>
@@ -1707,6 +1844,7 @@ function menuSheet(home) {
   };
   $('mHost').onclick = () => { readCfg(); guard('otra', () => netHost())(); };
   $('mJoin').onclick = guard('otra', () => netJoin());
+  $('mTuto').onclick = guard('el tutorial', () => { closeSheet(true); startTutorial(); });
   $('mNew').onclick = () => { readCfg(); const c = { ...cfg }; guard('una nueva', () => { cfg = Object.assign(cfg, { mode: c.mode, coy: c.coy, tutorial: c.tutorial, players: c.players }); cfg.link = cfg.players === 1 ? 'solo' : 'local'; cfg.seed = 1 + Math.floor(Math.random() * 99999); closeSheet(true); startNew(); })(); };
 }
 const FEEDBACK_EMAIL = '';   // si pones un correo aquí, el comentario se envía a ese correo; vacío = menú de compartir de Android
@@ -1932,9 +2070,10 @@ function persist() {
 }
 function dropNetSave() { try { localStorage.removeItem(SAVE_NET); } catch (e) { } }
 function savePrefs() { try { localStorage.setItem('conce_prefs', JSON.stringify({ speed: cfg.speed, tutorial: cfg.tutorial })); } catch (e) { } }
-function resetRuntime() { queue = []; log = []; pending = null; over = null; sel = null; running = false; token++; skipping = false; $('toast').classList.remove('on'); $('dice').classList.remove('on'); hideScenes(); coachHide(); }
+function resetRuntime() { queue = []; log = []; pending = null; over = null; sel = null; running = false; token++; skipping = false; $('toast').classList.remove('on'); $('dice').classList.remove('on'); hideScenes(); coachHide(); $('tuto').classList.remove('on'); }
 function startNew() { beginGame(); }
 function beginGame() {
+  cfg.tuto = tutoNext; tutoNext = false; tutoSeen = {}; tutoRound = 1;
   gameOn = true; resetRuntime(); if (cfg.link !== 'bt') inbox = []; G = makeGame(cfg.seed, cfg.mode, cfg.coy, gameMods()); choices = []; persist(); savePrefs();
   fit(); curHl = {}; cur = snap(G.S); paint(cur, {});
   advance();
@@ -1945,7 +2084,8 @@ function portada() {
   return `<div class=&quot;portada&quot;><div class=&quot;hdr&quot;><small>DIARIO DE CONCE</small><b>${n}</b></div><div class=&quot;pic&quot; style=&quot;background:${bg}&quot;>${art(R)}</div></div>`;
 }
 function introSheet() {
-  openSheet(`${G.M.name} · ${G.COY.name}`, `${portada()}<p>${G.COY.desc.charAt(0).toUpperCase() + G.COY.desc.slice(1)}.</p>${cfg.link === 'solo' ? `<p>Eres los <b>Rebeldes</b>. Ganas liberando <b>${G.GOAL} territorios</b> antes de que se acaben las ${G.M.rounds} rondas. El Orden (Autoritarios, Neoliberales y Progresistas) lo juega el Autómata.</p>` : cfg.link === 'local' ? `<p>Juegan ${cfg.players} personas en este teléfono y se lo pasan cuando toca su turno. Los <b>Rebeldes</b> ganan liberando <b>${G.GOAL} territorios</b> en ${G.M.rounds} rondas; el Orden gana si lo impide.${cfg.players === 2 ? ' Una persona lleva a los Rebeldes y la otra a las tres facciones del Orden.' : ' Cada persona lleva una facción: Rebeldes, Autoritarios, Neoliberales y Progresistas.'}</p>` : `<p>Partida por Bluetooth. Tú juegas: <b>${mine.map(f => FN[f]).join(', ')}</b>. Los Rebeldes ganan liberando <b>${G.GOAL} territorios</b> en ${G.M.rounds} rondas; el Orden gana si lo impide.</p>`}<p>Toca un territorio para ver sus datos. Pellizca para acercar el mapa.</p><button class=&quot;btn&quot; id=&quot;iGo&quot;>Empezar</button>`, undefined, true);
+  if (cfg.tuto) { tutoIntro(); return; }
+  openSheet(`${G.M.name} · ${G.COY.name}`, `${portada()}<p>${G.COY.desc.charAt(0).toUpperCase() + G.COY.desc.slice(1)}.</p>${cfg.link === 'solo' ? `<p>Eres los <b>Rebeldes</b>. Ganas liberando <b>${G.GOAL} territorios</b> antes de que se acaben las ${G.ROUNDS || G.M.rounds} rondas. El Orden (Autoritarios, Neoliberales y Progresistas) lo juega el Autómata.</p>` : cfg.link === 'local' ? `<p>Juegan ${cfg.players} personas en este teléfono y se lo pasan cuando toca su turno. Los <b>Rebeldes</b> ganan liberando <b>${G.GOAL} territorios</b> en ${G.ROUNDS || G.M.rounds} rondas; el Orden gana si lo impide.${cfg.players === 2 ? ' Una persona lleva a los Rebeldes y la otra a las tres facciones del Orden.' : ' Cada persona lleva una facción: Rebeldes, Autoritarios, Neoliberales y Progresistas.'}</p>` : `<p>Partida por Bluetooth. Tú juegas: <b>${mine.map(f => FN[f]).join(', ')}</b>. Los Rebeldes ganan liberando <b>${G.GOAL} territorios</b> en ${G.ROUNDS || G.M.rounds} rondas; el Orden gana si lo impide.</p>`}<p>Toca un territorio para ver sus datos. Pellizca para acercar el mapa.</p><button class=&quot;btn&quot; id=&quot;iGo&quot;>Empezar</button>`, undefined, true);
   $('iGo').onclick = () => closeSheet(true);
 }
 /* reanudar: versión simple y segura, vuelve a correr todo con las elecciones guardadas */
@@ -1991,6 +2131,7 @@ function start() {
   try { const p = JSON.parse(localStorage.getItem('conce_prefs') || '{}'); if (p.speed != null) cfg.speed = p.speed; if (p.tutorial != null) cfg.tutorial = p.tutorial; } catch (e) { }
   G = makeGame(1, cfg.mode, cfg.coy, { human: true });
   fit(); paint(snap(G.S), {});
+  if (tutoOffer()) return;
   menuSheet(true);
 }
 start();
