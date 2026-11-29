@@ -1298,7 +1298,7 @@ const ptrs = new Map(); let lastPinch = 0, moved = 0, downT = 0, downXY = null;
 const app = $('app');
 function svgScale() { const { W } = appSize(); return vb.w / W; }
 app.addEventListener('pointerdown', e => {
-  if (e.target.closest('.fl,#sheet,.ibtn,#scrim')) return;
+  if (e.target.closest('.fl,#fight,#cardv,#sheet,.ibtn,#scrim,button')) return;   // los paneles y botones no son mapa
   app.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 1) { moved = 0; downT = Date.now(); downXY = { x: e.clientX, y: e.clientY }; }
@@ -1328,7 +1328,8 @@ function zoomAt(cx, cy, factor) {
 app.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
 function endPtr(e) {
   const had = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); lastPinch = 0;
-  if (had &amp;&amp; ptrs.size === 0 &amp;&amp; moved < 16 &amp;&amp; e.type === 'pointerup') tapAt(e.clientX, e.clientY);
+  const over = document.elementFromPoint(e.clientX, e.clientY);
+  if (had &amp;&amp; ptrs.size === 0 &amp;&amp; moved < 16 &amp;&amp; e.type === 'pointerup' &amp;&amp; !(over &amp;&amp; over.closest('.fl,#fight,#cardv,#sheet,#scrim,button'))) tapAt(e.clientX, e.clientY);
 }
 app.addEventListener('pointerup', endPtr); app.addEventListener('pointercancel', endPtr);
 function inPoly(x, y, pts) {
